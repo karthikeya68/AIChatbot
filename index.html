@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediLink AI Chatbot - AWS Lex & Lambda Integration</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for AWS CloudWatch Metrics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- AWS SDK for Web Integration -->
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1400.0.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Main Sidebar Navigation -->
+        <aside class="main-sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo"><i class="fa-solid fa-laptop-medical"></i></div>
+                <div class="brand-text">
+                    <h1>AuraCare AI</h1>
+                    <span>Hospital Portal</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <button class="nav-item active" data-tab="patient-portal">
+                    <i class="fa-solid fa-hospital-user"></i>
+                    <span>Patient Portal</span>
+                </button>
+                <button class="nav-item" data-tab="aws-console">
+                    <i class="fa-brands fa-aws"></i>
+                    <span>AWS Console</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-status-card">
+                <div class="status-header">
+                    <span class="status-indicator online"></span>
+                    <span class="status-title">System Status</span>
+                </div>
+                <div class="status-body">
+                    <div class="status-row">
+                        <span>Lex NLU:</span>
+                        <strong class="status-highlight">Active</strong>
+                    </div>
+                    <div class="status-row">
+                        <span>Fulfillment:</span>
+                        <strong class="status-highlight">Lambda-OK</strong>
+                    </div>
+                    <div class="status-row">
+                        <span>Mode:</span>
+                        <strong id="current-mode-badge" class="mode-badge simulated">Simulation</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>Designed with AWS Lex & CloudWatch</p>
+                <span>v1.0.0</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- TAB 1: PATIENT PORTAL -->
+            <section id="patient-portal-tab" class="tab-pane active">
+                <header class="portal-header">
+                    <div class="header-info">
+                        <h2>Welcome to MediLink Healthcare</h2>
+                        <p>Providing state-of-the-art care with intelligent scheduling.</p>
+                    </div>
+                    <div class="quick-stats">
+                        <div class="stat-bubble">
+                            <i class="fa-solid fa-user-doctor"></i>
+                            <div>
+                                <strong>10+ Specialists</strong>
+                                <span>Across 5 Departments</span>
+                            </div>
+                        </div>
+                        <div class="stat-bubble">
+                            <i class="fa-solid fa-clock"></i>
+                            <div>
+                                <strong>9 AM - 5 PM</strong>
+                                <span>Mon - Fri Hours</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="portal-grid">
+                    <!-- Hero Promo Card -->
+                    <div class="portal-card hero-card">
+                        <div class="hero-content">
+                            <span class="badge">Next-Gen Care</span>
+                            <h3>Skip the Hold Queue. Book Instantly.</h3>
+                            <p>Our intelligent AI Assistant, Aura, can answer symptoms, recommend the right department, and schedule your appointment in under a minute.</p>
+                            <button class="btn btn-primary trigger-chat-btn"><i class="fa-solid fa-comments"></i> Talk to Aura AI</button>
+                        </div>
+                        <div class="hero-illustration">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                    </div>
+
+                    <!-- Doctors & Departments Section -->
+                    <div class="portal-card departments-card">
+                        <h3>Our Medical Departments</h3>
+                        <div class="dept-list">
+                            <div class="dept-item">
+                                <div class="dept-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                                <div class="dept-details">
+                                    <h4>Cardiology</h4>
+                                    <span>Dr. Alan Vance, Dr. Sarah Jenkins</span>
+                                </div>
+                            </div>
+                            <div class="dept-item">
+                                <div class="dept-icon"><i class="fa-solid fa-baby"></i></div>
+                                <div class="dept-details">
+                                    <h4>Pediatrics</h4>
+                                    <span>Dr. Emily Ross, Dr. James Carter</span>
+                                </div>
+                            </div>
+                            <div class="dept-item">
+                                <div class="dept-icon"><i class="fa-solid fa-bone"></i></div>
+                                <div class="dept-details">
+                                    <h4>Orthopedics</h4>
+                                    <span>Dr. Robert Chen, Dr. Lisa Davis</span>
+                                </div>
+                            </div>
+                            <div class="dept-item">
+                                <div class="dept-icon"><i class="fa-solid fa-stethoscope"></i></div>
+                                <div class="dept-details">
+                                    <h4>General Medicine</h4>
+                                    <span>Dr. Michael Patel, Dr. Sofia Kowalski</span>
+                                </div>
+                            </div>
+                            <div class="dept-item">
+                                <div class="dept-icon"><i class="fa-solid fa-hand-holding-medical"></i></div>
+                                <div class="dept-details">
+                                    <h4>Dermatology</h4>
+                                    <span>Dr. Karen Taylor, Dr. David Kim</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Booking Guide / Faq -->
+                    <div class="portal-card info-card">
+                        <h3>How Aura AI Works</h3>
+                        <ol class="steps-list">
+                            <li>
+                                <div class="step-num">1</div>
+                                <div class="step-text">
+                                    <strong>Describe Symptoms</strong>
+                                    <span>Tell Aura how you feel (e.g., "I have a sore throat") to map you to a department.</span>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="step-num">2</div>
+                                <div class="step-text">
+                                    <strong>Pick Date & Time</strong>
+                                    <span>Select a slot within our business hours (9 AM - 5 PM, Mon-Fri).</span>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="step-num">3</div>
+                                <div class="step-text">
+                                    <strong>Instant Confirmation</strong>
+                                    <span>Lex validates the input and Lambda creates your appointment ID instantly.</span>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Floating Chatbot Widget -->
+                <div class="chatbot-widget collapsed" id="chatbot-assistant">
+                    <!-- Chat Header -->
+                    <div class="chat-header" id="chatbot-header">
+                        <div class="chat-avatar">
+                            <i class="fa-solid fa-robot"></i>
+                            <span class="online-indicator"></span>
+                        </div>
+                        <div class="chat-title-container">
+                            <h4>Aura AI Assistant</h4>
+                            <span>Hospital Scheduling Bot</span>
+                        </div>
+                        <button class="chat-toggle-btn" id="close-chat"><i class="fa-solid fa-minus"></i></button>
+                    </div>
+                    <!-- Chat Messages Area -->
+                    <div class="chat-body" id="chat-messages">
+                        <div class="message bot-message">
+                            <div class="message-bubble">
+                                Hello! I'm Aura, your healthcare assistant. I can help check your symptoms, recommend nearby hospitals, or book an appointment. How can I help you today?
+                            </div>
+                            <span class="message-time">Just now</span>
+                        </div>
+                    </div>
+                    <!-- Chat Suggestions / Quick Replies -->
+                    <div class="chat-suggestions">
+                        <button class="suggestion-btn" data-utterance="I want to book an appointment">📅 Book Appointment</button>
+                        <button class="suggestion-btn" data-utterance="I have chest pain">🩺 Check Symptoms</button>
+                        <button class="suggestion-btn" data-utterance="Recommend hospitals in Metro City">🏥 Find Hospitals</button>
+                    </div>
+                    <!-- Chat Input -->
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Type your message here..." autocomplete="off">
+                        <button id="send-chat-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <!-- Floating chat trigger button -->
+                <button class="chatbot-trigger" id="chatbot-trigger-btn">
+                    <i class="fa-solid fa-comments"></i>
+                    <span class="trigger-label">Talk to Aura AI</span>
+                </button>
+            </section>
+
+            <!-- TAB 2: AWS CONSOLE SIMULATOR -->
+            <section id="aws-console-tab" class="tab-pane">
+                <header class="aws-header">
+                    <div class="aws-breadcrumb">
+                        <i class="fa-brands fa-aws aws-logo"></i>
+                        <strong>AWS Management Console</strong>
+                        <i class="fa-solid fa-chevron-right"></i>
+                        <span id="active-aws-service">Amazon Lex</span>
+                    </div>
+                    <!-- AWS Global Controls / credentials -->
+                    <div class="aws-controls">
+                        <button class="aws-btn" id="toggle-aws-config-btn"><i class="fa-solid fa-key"></i> AWS Credentials & Settings</button>
+                    </div>
+                </header>
+
+                <!-- AWS Credentials Settings Drawer -->
+                <div class="aws-config-drawer collapsed" id="aws-config-drawer">
+                    <div class="drawer-header">
+                        <h4><i class="fa-solid fa-gears"></i> Production AWS Integration Settings</h4>
+                        <button id="close-aws-config"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <p class="drawer-desc">By default, this app runs in a fully offline <strong>Simulation Mode</strong>. To connect to your real AWS chatbot, input your details below:</p>
+                    <div class="drawer-form">
+                        <div class="form-group">
+                            <label for="aws-region">AWS Region</label>
+                            <input type="text" id="aws-region" value="us-east-1" placeholder="e.g. us-east-1">
+                        </div>
+                        <div class="form-group">
+                            <label for="aws-cognito-id">Cognito Identity Pool ID</label>
+                            <input type="text" id="aws-cognito-id" placeholder="e.g. us-east-1:xxxx-xxxx-xxxx">
+                        </div>
+                        <div class="form-group">
+                            <label for="aws-bot-id">Amazon Lex Bot ID</label>
+                            <input type="text" id="aws-bot-id" placeholder="e.g. ABC123DEF">
+                        </div>
+                        <div class="form-group">
+                            <label for="aws-bot-alias-id">Amazon Lex Bot Alias ID</label>
+                            <input type="text" id="aws-bot-alias-id" placeholder="e.g. TSTALIASID">
+                        </div>
+                        <div class="drawer-actions">
+                            <button class="btn btn-primary" id="save-aws-config-btn">Connect AWS Bot</button>
+                            <button class="btn btn-secondary" id="clear-aws-config-btn">Disconnect / Back to Simulation</button>
+                        </div>
+                        <div id="aws-connection-status" class="connection-status-msg"></div>
+                    </div>
+                </div>
+
+                <div class="aws-layout">
+                    <!-- AWS Inner Navigation Sidebar -->
+                    <aside class="aws-sidebar">
+                        <nav class="aws-nav">
+                            <button class="aws-nav-item active" data-aws-view="lex">
+                                <i class="fa-solid fa-brain"></i>
+                                <span>Amazon Lex</span>
+                            </button>
+                            <button class="aws-nav-item" data-aws-view="lambda">
+                                <i class="fa-solid fa-bolt"></i>
+                                <span>AWS Lambda</span>
+                            </button>
+                            <button class="aws-nav-item" data-aws-view="cloudwatch">
+                                <i class="fa-solid fa-chart-line"></i>
+                                <span>CloudWatch Logs & Metrics</span>
+                            </button>
+                            <button class="aws-nav-item" data-aws-view="iam">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>IAM Policies</span>
+                            </button>
+                        </nav>
+                    </aside>
+
+                    <!-- AWS Main Panel -->
+                    <div class="aws-panel">
+                        
+                        <!-- AWS SUB-VIEW 1: AMAZON LEX -->
+                        <div id="aws-lex-view" class="aws-view active">
+                            <div class="view-header">
+                                <h3><i class="fa-solid fa-brain"></i> Amazon Lex Bot: <span class="highlight">HospitalAppointmentBot</span></h3>
+                                <span class="aws-badge">V2 Model</span>
+                            </div>
+
+                            <div class="lex-grid">
+                                <!-- Lex NLU Real-time Inspector -->
+                                <div class="lex-card nlu-inspector">
+                                    <h4><i class="fa-solid fa-microscope"></i> Real-time NLU Parser (Last User Message)</h4>
+                                    <div class="nlu-metric-row">
+                                        <div class="nlu-metric-box">
+                                            <span>Detected Intent</span>
+                                            <strong id="nlu-detected-intent">None</strong>
+                                        </div>
+                                        <div class="nlu-metric-box">
+                                            <span>Confidence Score</span>
+                                            <strong id="nlu-confidence">0.00</strong>
+                                        </div>
+                                    </div>
+                                    <div class="slot-tracker">
+                                        <h5>Elicited Slots State</h5>
+                                        <div class="slot-table-container">
+                                            <table class="slot-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Slot Name</th>
+                                                        <th>Slot Type</th>
+                                                        <th>Required</th>
+                                                        <th>Value</th>
+                                                        <th>Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="slot-tracker-body">
+                                                    <tr><td colspan="5" class="text-center">No active booking session. Say "book appointment" in the chat.</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Intent configurations -->
+                                <div class="lex-card intents-config">
+                                    <h4><i class="fa-solid fa-diagram-project"></i> Intent & Slot Schema</h4>
+                                    <div class="schema-accordion">
+                                        <div class="schema-item">
+                                            <div class="schema-header">
+                                                <span>Intent: <strong>BookAppointment</strong></span>
+                                                <i class="fa-solid fa-chevron-down"></i>
+                                            </div>
+                                            <div class="schema-content">
+                                                <p><strong>Utterances:</strong> "make an appointment", "schedule slot", "I want to see a doctor"</p>
+                                                <p><strong>Fulfillment Hook:</strong> Enabled (AWS Lambda)</p>
+                                                <p><strong>Required Slots:</strong> PatientName, Department, AppointmentDate, AppointmentTime</p>
+                                            </div>
+                                        </div>
+                                        <div class="schema-item">
+                                            <div class="schema-header">
+                                                <span>Intent: <strong>SymptomGuidance</strong></span>
+                                                <i class="fa-solid fa-chevron-down"></i>
+                                            </div>
+                                            <div class="schema-content">
+                                                <p><strong>Utterances:</strong> "I feel sick", "check symptoms", "I have {Symptom}"</p>
+                                                <p><strong>Required Slots:</strong> Symptom (FreeFormInput)</p>
+                                            </div>
+                                        </div>
+                                        <div class="schema-item">
+                                            <div class="schema-header">
+                                                <span>Intent: <strong>HospitalRecommendation</strong></span>
+                                                <i class="fa-solid fa-chevron-down"></i>
+                                            </div>
+                                            <div class="schema-content">
+                                                <p><strong>Utterances:</strong> "recommend a hospital", "find nearest clinic in {Location}"</p>
+                                                <p><strong>Required Slots:</strong> Location (FreeFormInput)</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AWS SUB-VIEW 2: AWS LAMBDA -->
+                        <div id="aws-lambda-view" class="aws-view">
+                            <div class="view-header">
+                                <h3><i class="fa-solid fa-bolt"></i> AWS Lambda: <span class="highlight">hospital-chatbot-fulfillment</span></h3>
+                                <span class="aws-badge">Runtime: Nodejs18.x</span>
+                            </div>
+
+                            <div class="lambda-grid">
+                                <!-- Lambda Code Viewer -->
+                                <div class="lambda-card code-panel">
+                                    <div class="panel-title-bar">
+                                        <span><i class="fa-brands fa-js"></i> index.js</span>
+                                        <button class="copy-btn" id="copy-lambda-code-btn"><i class="fa-regular fa-copy"></i> Copy Code</button>
+                                    </div>
+                                    <pre><code class="code-view" id="lambda-code-container">
+// Loading Lambda fulfillment code...
+                                    </code></pre>
+                                </div>
+
+                                <!-- Live Database / Appointments Panel -->
+                                <div class="lambda-card db-panel">
+                                    <h4><i class="fa-solid fa-database"></i> Appointment Database (DynamoDB Mock)</h4>
+                                    <div class="db-actions">
+                                        <button class="aws-btn" id="clear-db-btn"><i class="fa-solid fa-trash-can"></i> Clear Table</button>
+                                    </div>
+                                    <div class="db-table-container">
+                                        <table class="db-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Confirmation ID</th>
+                                                    <th>Patient Name</th>
+                                                    <th>Department</th>
+                                                    <th>Doctor</th>
+                                                    <th>Date & Time</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="db-table-body">
+                                                <tr>
+                                                    <td colspan="6" class="text-center">No bookings registered yet.</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AWS SUB-VIEW 3: CLOUDWATCH LOGS & METRICS -->
+                        <div id="aws-cloudwatch-view" class="aws-view">
+                            <div class="view-header">
+                                <h3><i class="fa-solid fa-chart-line"></i> AWS CloudWatch Service</h3>
+                                <span class="aws-badge">Region: us-east-1</span>
+                            </div>
+
+                            <!-- Dashboard Charts -->
+                            <div class="cloudwatch-metrics-row">
+                                <div class="metric-chart-card">
+                                    <h4>Manual Scheduling Reduced (%)</h4>
+                                    <div class="chart-container">
+                                        <canvas id="manualReductionChart"></canvas>
+                                    </div>
+                                    <span class="chart-caption">Target: 40% reduction through automation. Current: <strong id="automation-percent">0%</strong></span>
+                                </div>
+                                <div class="metric-chart-card">
+                                    <h4>Fulfillment Requests & Latency</h4>
+                                    <div class="chart-container">
+                                        <canvas id="latencyChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="metric-chart-card">
+                                    <h4>Dialog State Accuracy</h4>
+                                    <div class="chart-container">
+                                        <canvas id="accuracyChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live Log Stream Console -->
+                            <div class="cloudwatch-logs-card">
+                                <div class="logs-header">
+                                    <div class="logs-title">
+                                        <i class="fa-solid fa-terminal"></i>
+                                        <span>Log Group: <strong>/aws/lambda/hospital-chatbot-fulfillment</strong></span>
+                                    </div>
+                                    <div class="logs-controls">
+                                        <span class="log-indicator pulse"></span> Live Stream
+                                        <button class="aws-btn-sm" id="clear-logs-btn">Clear Logs</button>
+                                    </div>
+                                </div>
+                                <div class="logs-body" id="logs-console">
+                                    <div class="log-line system-line">[SYSTEM] 2026-06-07T14:17:28Z - CloudWatch Logs Initialized. Waiting for triggers...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AWS SUB-VIEW 4: IAM POLICIES -->
+                        <div id="aws-iam-view" class="aws-view">
+                            <div class="view-header">
+                                <h3><i class="fa-solid fa-shield-halved"></i> IAM (Identity & Access Management)</h3>
+                                <span class="aws-badge">Global Service</span>
+                            </div>
+
+                            <div class="iam-layout">
+                                <!-- IAM Selector -->
+                                <div class="iam-sidebar">
+                                    <h4>Roles Defined</h4>
+                                    <button class="iam-role-tab active" data-role="lambda">
+                                        <strong>hospital-chatbot-lambda-role</strong>
+                                        <span>Used by Lambda to log to CloudWatch</span>
+                                    </button>
+                                    <button class="iam-role-tab" data-role="lex">
+                                        <strong>hospital-chatbot-lex-role</strong>
+                                        <span>Used by Lex to invoke Lambda & write logs</span>
+                                    </button>
+                                </div>
+
+                                <!-- IAM Policy Viewer -->
+                                <div class="iam-content">
+                                    <div class="iam-card">
+                                        <div class="policy-header">
+                                            <h4 id="iam-policy-title">Policy: hospital-chatbot-lambda-role</h4>
+                                            <span class="iam-badge-success font-mono">Attached</span>
+                                        </div>
+                                        
+                                        <!-- Visual Summary of Policy -->
+                                        <div class="visual-policy-summary">
+                                            <h5>Policy Permissions Summary</h5>
+                                            <div class="permission-pill-list" id="permission-pill-container">
+                                                <span class="permission-pill allow"><i class="fa-solid fa-check"></i> logs:CreateLogGroup</span>
+                                                <span class="permission-pill allow"><i class="fa-solid fa-check"></i> logs:CreateLogStream</span>
+                                                <span class="permission-pill allow"><i class="fa-solid fa-check"></i> logs:PutLogEvents</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- JSON Policy Editor -->
+                                        <div class="json-policy-viewer">
+                                            <h5>JSON Policy Document</h5>
+                                            <pre><code id="iam-json-container">
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:*:*:*"
+    }
+  ]
+}
+                                            </code></pre>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Script imports -->
+    <script src="index.js"></script>
+</body>
+</html>

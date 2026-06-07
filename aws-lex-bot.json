@@ -1,0 +1,251 @@
+{
+  "lexModelSchemaVersion": "2.0",
+  "botName": "HospitalAppointmentBot",
+  "description": "AI-powered hospital appointment booking chatbot with NLU symptom guidance.",
+  "roleArn": "arn:aws:iam::ACCOUNT_ID:role/hospital-chatbot-lex-role",
+  "dataPrivacy": {
+    "childDirected": false
+  },
+  "idleSessionTTLInSeconds": 300,
+  "botLocales": {
+    "en_US": {
+      "localeId": "en_US",
+      "description": "English locale for Hospital Chatbot",
+      "nluIntentConfidenceThreshold": 0.40,
+      "slotTypes": [
+        {
+          "name": "HospitalDepartment",
+          "description": "Available departments in the clinic",
+          "slotTypeValues": [
+            { "sampleValue": { "value": "Cardiology" } },
+            { "sampleValue": { "value": "Pediatrics" } },
+            { "sampleValue": { "value": "Orthopedics" } },
+            { "sampleValue": { "value": "General Medicine" } },
+            { "sampleValue": { "value": "Dermatology" } }
+          ],
+          "valueSelectionSetting": {
+            "resolutionStrategy": "OriginalValue"
+          }
+        },
+        {
+          "name": "DoctorName",
+          "description": "Available doctors in the clinic",
+          "slotTypeValues": [
+            { "sampleValue": { "value": "Dr. Alan Vance" } },
+            { "sampleValue": { "value": "Dr. Sarah Jenkins" } },
+            { "sampleValue": { "value": "Dr. Emily Ross" } },
+            { "sampleValue": { "value": "Dr. James Carter" } },
+            { "sampleValue": { "value": "Dr. Robert Chen" } },
+            { "sampleValue": { "value": "Dr. Lisa Davis" } },
+            { "sampleValue": { "value": "Dr. Michael Patel" } },
+            { "sampleValue": { "value": "Dr. Sofia Kowalski" } },
+            { "sampleValue": { "value": "Dr. Karen Taylor" } },
+            { "sampleValue": { "value": "Dr. David Kim" } }
+          ],
+          "valueSelectionSetting": {
+            "resolutionStrategy": "OriginalValue"
+          }
+        }
+      ],
+      "intents": [
+        {
+          "name": "BookAppointment",
+          "description": "Intent to book a hospital appointment",
+          "sampleUtterances": [
+            { "utterance": "I want to book an appointment" },
+            { "utterance": "schedule a slot" },
+            { "utterance": "make an appointment" },
+            { "utterance": "book a consultation with a doctor" },
+            { "utterance": "I want to see a doctor in the {Department} department" },
+            { "utterance": "book an appointment for {PatientName} on {AppointmentDate}" }
+          ],
+          "slots": [
+            {
+              "name": "PatientName",
+              "slotTypeName": "AMAZON.Name",
+              "valueElicitationSetting": {
+                "promptSpecification": {
+                  "messageGroupsList": [
+                    {
+                      "message": {
+                        "plainTextMessage": {
+                          "value": "Could you please tell me the patient's full name?"
+                        }
+                      }
+                    }
+                  ],
+                  "maxRetries": 3,
+                  "allowInterrupt": true
+                },
+                "slotConstraint": "Required"
+              }
+            },
+            {
+              "name": "Department",
+              "slotTypeName": "HospitalDepartment",
+              "valueElicitationSetting": {
+                "promptSpecification": {
+                  "messageGroupsList": [
+                    {
+                      "message": {
+                        "plainTextMessage": {
+                          "value": "Which department would you like to book? (Cardiology, Pediatrics, Orthopedics, General Medicine, Dermatology)"
+                        }
+                      }
+                    }
+                  ],
+                  "maxRetries": 3,
+                  "allowInterrupt": true
+                },
+                "slotConstraint": "Required"
+              }
+            },
+            {
+              "name": "DoctorName",
+              "slotTypeName": "DoctorName",
+              "valueElicitationSetting": {
+                "promptSpecification": {
+                  "messageGroupsList": [
+                    {
+                      "message": {
+                        "plainTextMessage": {
+                          "value": "Do you have a specific doctor in mind? If not, say 'Assign Automatically'."
+                        }
+                      }
+                    }
+                  ],
+                  "maxRetries": 3,
+                  "allowInterrupt": true
+                },
+                "slotConstraint": "Optional"
+              }
+            },
+            {
+              "name": "AppointmentDate",
+              "slotTypeName": "AMAZON.Date",
+              "valueElicitationSetting": {
+                "promptSpecification": {
+                  "messageGroupsList": [
+                    {
+                      "message": {
+                        "plainTextMessage": {
+                          "value": "What date would you like to schedule the appointment for?"
+                        }
+                      }
+                    }
+                  ],
+                  "maxRetries": 3,
+                  "allowInterrupt": true
+                },
+                "slotConstraint": "Required"
+              }
+            },
+            {
+              "name": "AppointmentTime",
+              "slotTypeName": "AMAZON.Time",
+              "valueElicitationSetting": {
+                "promptSpecification": {
+                  "messageGroupsList": [
+                    {
+                      "message": {
+                        "plainTextMessage": {
+                          "value": "What time would you prefer? (Operating hours: 9 AM - 5 PM)"
+                        }
+                      }
+                    }
+                  ],
+                  "maxRetries": 3,
+                  "allowInterrupt": true
+                },
+                "slotConstraint": "Required"
+              }
+            }
+          ],
+          "dialogCodeHook": {
+            "enabled": true
+          },
+          "fulfillmentCodeHook": {
+            "enabled": true
+          }
+        },
+        {
+          "name": "SymptomGuidance",
+          "description": "Analyze patient symptoms and direct to appropriate department",
+          "sampleUtterances": [
+            { "utterance": "I feel sick" },
+            { "utterance": "I have some symptoms to check" },
+            { "utterance": "check symptoms" },
+            { "utterance": "I have {Symptom}" },
+            { "utterance": "feel pain in my {Symptom}" },
+            { "utterance": "what specialty handles {Symptom}" }
+          ],
+          "slots": [
+            {
+              "name": "Symptom",
+              "slotTypeName": "AMAZON.FreeFormInput",
+              "valueElicitationSetting": {
+                "promptSpecification": {
+                  "messageGroupsList": [
+                    {
+                      "message": {
+                        "plainTextMessage": {
+                          "value": "What symptoms are you experiencing? (e.g. chest pain, cough, skin rash)"
+                        }
+                      }
+                    }
+                  ],
+                  "maxRetries": 3,
+                  "allowInterrupt": true
+                },
+                "slotConstraint": "Required"
+              }
+            }
+          ],
+          "fulfillmentCodeHook": {
+            "enabled": true
+          }
+        },
+        {
+          "name": "HospitalRecommendation",
+          "description": "Provide hospital recommendations based on location",
+          "sampleUtterances": [
+            { "utterance": "recommend a hospital" },
+            { "utterance": "find nearest hospitals" },
+            { "utterance": "show clinics in {Location}" },
+            { "utterance": "hospitals near {Location}" }
+          ],
+          "slots": [
+            {
+              "name": "Location",
+              "slotTypeName": "AMAZON.FreeFormInput",
+              "valueElicitationSetting": {
+                "promptSpecification": {
+                  "messageGroupsList": [
+                    {
+                      "message": {
+                        "plainTextMessage": {
+                          "value": "Which city or location would you like to search in?"
+                        }
+                      }
+                    }
+                  ],
+                  "maxRetries": 3,
+                  "allowInterrupt": true
+                },
+                "slotConstraint": "Required"
+              }
+            }
+          ],
+          "fulfillmentCodeHook": {
+            "enabled": true
+          }
+        },
+        {
+          "name": "FallbackIntent",
+          "description": "Default intent invoked when utterances do not match other intents",
+          "parentIntentSignature": "AMAZON.FallbackIntent"
+        }
+      ]
+    }
+  }
+}
